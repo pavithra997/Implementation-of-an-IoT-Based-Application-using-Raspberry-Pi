@@ -1,172 +1,168 @@
-# IMPLEMENTATION OF AN IoT-BASED APPLICATION USING RASPBERRY PI
+# Experiment: Implementation of GPIO Interfacing with Raspberry Pi using Python – LED, Push Button, and Sensor
 
-## Aim
+## 1. AIM
 
-To implement an IoT-based environmental monitoring application using Raspberry Pi and Python/MicroPython by acquiring sensor data, processing the data, and transmitting the information to an IoT platform for remote monitoring.
+To implement and simulate **GPIO interfacing with Raspberry Pi using Python** by controlling an **LED**, reading the input from a **push button**, and interfacing a **sensor** using the **Wokwi online simulator**.
 
----
+## 2. APPARATUS REQUIRED
 
-# Hardware / Software Tools Required
+| S.No. | Component        |    Quantity |
+| ----- | ---------------- | ----------: |
+| 1     | Raspberry Pi     |           1 |
+| 2     | LED              |           1 |
+| 3     | Push Button      |           1 |
+| 4     | Resistor – 220 Ω |           1 |
+| 5     | Sensor           |           1 |
+| 6     | Breadboard       |           1 |
+| 7     | Jumper Wires     | As required |
+| 8     | Computer/Laptop  |           1 |
 
-* Raspberry Pi Pico W
-* DHT22 Temperature and Humidity Sensor
-* LED
-* 220Ω / 330Ω Resistor
-* Breadboard
-* Jumper Wires
-* Wokwi Online Simulator
-* MicroPython
-* Wi-Fi Network
-* IoT Cloud Platform / MQTT Broker
+### Software Required
 
-> **Note:** Raspberry Pi Pico W is used instead of the standard Raspberry Pi Pico because the Pico W provides built-in Wi-Fi connectivity required for the IoT application.
+* **Wokwi Online Simulator**
+* **Python 3**
+* **Raspberry Pi GPIO Python library**
 
----
+> Since this practical is being simulated, **Wokwi** is considered the software/simulation platform.
 
-# Circuit Diagram
+## 3. THEORY
 
-<img width="727" height="602" alt="image" src="https://github.com/user-attachments/assets/3d2dd0c8-7aee-4d5d-ae6d-7955e4ee8d01" />
+GPIO stands for **General Purpose Input/Output**. Raspberry Pi GPIO pins can be programmed as either **input** or **output**.
 
+* **Output:** Used to control devices such as LEDs.
+* **Input:** Used to read devices such as push buttons and sensors.
+* A Python program is used to configure and control the GPIO pins.
 
+In this experiment:
 
+1. The **LED** is connected to a GPIO output pin.
+2. The **push button** is connected to a GPIO input pin.
+3. The **sensor** is connected to another GPIO input pin.
+4. Python is used to read the input and control the LED accordingly.
 
-# Circuit Connections
-| Component | Raspberry Pi Pico W |
-|-----------|----------------------|
-| DHT22 VCC | 3.3V |
-| DHT22 DATA | GPIO 21 |
-| DHT22 GND | GND |
+## 4. GPIO PIN CONNECTIONS
 
+| Component                  | Raspberry Pi GPIO   | Function |
+| -------------------------- | ------------------- | -------- |
+| LED Anode                  | GPIO 17             | Output   |
+| LED Cathode                | GND through 220 Ω   | Ground   |
+| Push Button                | GPIO 27             | Input    |
+| Push Button other terminal | GND                 | Ground   |
+| Sensor VCC                 | 5V/3.3V as required | Power    |
+| Sensor GND                 | GND                 | Ground   |
+| Sensor OUT                 | GPIO 22             | Input    |
 
+**Note:** The exact sensor connections depend on the sensor model used in your Wokwi circuit.
 
-
-# IoT Application
-
-The application implements a **Wi-Fi-based environmental monitoring system**.
-
-The system performs the following functions:
+## 5. BLOCK DIAGRAM
 
 ```text
-DHT22 Sensor
-      ↓
-Raspberry Pi Pico W
-      ↓
-Read Temperature & Humidity
-      ↓
-Process Sensor Data
-      ↓
-Wi-Fi Connection
-      ↓
-IoT Cloud / MQTT Broker
-      ↓
-Remote Monitoring
+              ┌──────────────────────┐
+              │     Raspberry Pi     │
+              │                      │
+              │   GPIO 17 ───────────┼────> LED
+              │                      │
+              │   GPIO 27 <──────────┼──── Push Button
+              │                      │
+              │   GPIO 22 <──────────┼──── Sensor
+              │                      │
+              └──────────────────────┘
+                         │
+                         ▼
+                       GND
 ```
 
-The LED is used as a local status indicator. It turns ON when the measured temperature exceeds the predefined threshold.
+<img width="1200" height="630" alt="1772130665569" src="https://github.com/user-attachments/assets/a7c38f56-e7d5-459e-8b07-e117ae760f29" />
 
----
+## 6. ALGORITHM
 
-# Procedure
+1. Start the program.
+2. Import the required GPIO and time libraries.
+3. Set the GPIO numbering mode.
+4. Configure the LED pin as an **output**.
+5. Configure the push button pin as an **input**.
+6. Configure the sensor pin as an **input**.
+7. Continuously read the push button and sensor.
+8. If the required input condition is detected, turn ON the LED.
+9. Otherwise, turn OFF the LED.
+10. Repeat the process continuously.
+11. Stop the program and clean up the GPIO pins.
 
-## Step 1: Create the Wokwi Project
+## 7. PYTHON PROGRAM
 
-1. Open the Wokwi online simulator.
-2. Create a new project using **Raspberry Pi Pico W**.
-3. Select **MicroPython** as the programming environment.
-4. Add the following components:
-
-   * Raspberry Pi Pico W
-   * DHT22 sensor
-   * LED
-   * Resistor
-5. Connect the components according to the circuit connection table.
-
-## Step 2: Connect the DHT22 Sensor
-
-1. Connect the VCC pin of the DHT22 to 3.3V.
-2. Connect the GND pin to GND.
-3. Connect the DATA pin to GPIO 15.
-4. Configure GPIO 15 as the sensor data input.
-
-## Step 3: Connect the LED
-
-1. Connect GPIO 14 to a 220Ω resistor.
-2. Connect the resistor to the LED anode.
-3. Connect the LED cathode to GND.
-4. The LED will act as a temperature threshold indicator.
-
-## Step 4: Configure Wi-Fi
-
-1. Configure the Wi-Fi credentials in the MicroPython program.
-2. Start the Wi-Fi interface of the Raspberry Pi Pico W.
-3. Connect the Pico W to the Wokwi simulated Wi-Fi network.
-4. Verify that the device obtains an IP address.
-5. Check the Serial Monitor for the Wi-Fi connection status.
-
-## Step 5: Read Sensor Data
-
-1. Initialize the DHT22 sensor.
-2. Read the temperature value.
-3. Read the humidity value.
-4. Display the values in the Serial Monitor.
-5. Compare the temperature value with the predefined threshold.
-
-## Step 6: Control the LED
-
-1. Define a temperature threshold.
-2. If the measured temperature is greater than the threshold, turn ON the LED.
-3. If the temperature is below the threshold, turn OFF the LED.
-4. Display the LED status in the Serial Monitor.
-
-## Step 7: Send Data to IoT Platform
-
-1. Establish a Wi-Fi connection.
-2. Connect the Raspberry Pi Pico W to the selected IoT platform or MQTT broker.
-3. Create suitable MQTT topics for temperature and humidity.
-4. Publish the sensor readings periodically.
-5. Monitor the published data using the cloud dashboard or MQTT client.
-
-## Step 8: Run the Simulation
-
-1. Start the Wokwi simulation.
-2. Observe the Wi-Fi connection message.
-3. Observe the temperature and humidity values.
-4. Change the DHT22 sensor values using the Wokwi controls.
-5. Observe the corresponding changes in the Serial Monitor.
-6. Verify the LED operation based on the temperature threshold.
-7. Verify that the sensor data is transmitted through the IoT communication channel.
-
----
-
-# Program
-```
-from machine import Pin
-import dht
+```python
+import RPi.GPIO as GPIO
 import time
 
-time.sleep(0.1)
+# GPIO pin numbers
+LED = 17
+BUTTON = 27
+SENSOR = 22
 
-sensor = dht.DHT22(Pin(21))
+# GPIO setup
+GPIO.setmode(GPIO.BCM)
 
-while True:
-    sensor.measure()
-    temperature = sensor.temperature()
-    humidity = sensor.humidity()
+GPIO.setup(LED, GPIO.OUT)
+GPIO.setup(BUTTON, GPIO.IN, pull_up_down=GPIO.PUD_UP)
+GPIO.setup(SENSOR, GPIO.IN)
 
-    print(f"Temperature = {temperature}")
-    print(f"Humidity = {humidity}")
-    print("----------------------------")
+try:
+    while True:
 
-    time.sleep(3)
+        button_state = GPIO.input(BUTTON)
+        sensor_state = GPIO.input(SENSOR)
+
+        # Turn ON LED when button is pressed
+        # or sensor detects an input
+        if button_state == GPIO.LOW or sensor_state == GPIO.HIGH:
+            GPIO.output(LED, GPIO.HIGH)
+            print("LED ON")
+        else:
+            GPIO.output(LED, GPIO.LOW)
+            print("LED OFF")
+
+        time.sleep(0.2)
+
+except KeyboardInterrupt:
+    print("Program stopped")
+
+finally:
+    GPIO.cleanup()
 ```
 
+### Important
 
-# Observation
-<img width="817" height="457" alt="image" src="https://github.com/user-attachments/assets/8bb0c810-3599-447a-a6bf-a7de10201676" />
+If your **Wokwi sensor is a specific sensor** such as **PIR, ultrasonic, LDR, DHT11, etc.**, the Python code and connections should be changed accordingly. So I would prefer to see your PDF before you submit this.
 
+## 8. PROCEDURE
 
+1. Open the **Wokwi** simulator.
+2. Create a Raspberry Pi-based project.
+3. Add the required LED, resistor, push button, sensor and connecting wires.
+4. Connect the LED to **GPIO 17** through a 220 Ω resistor.
+5. Connect the push button to **GPIO 27**.
+6. Connect the sensor output to **GPIO 22**.
+7. Connect the required VCC and GND connections.
+8. Enter the Python program.
+9. Run the simulation.
+10. Press the push button and observe the LED.
+11. Activate the sensor and observe the LED response.
+12. Verify that the LED turns ON when the programmed input condition occurs.
 
+## 9. EXPECTED OUTPUT
 
-# Result
+```text
+LED OFF
+LED OFF
+LED ON
+LED ON
+LED OFF
+```
 
-The **IoT-based environmental monitoring application was successfully implemented using Raspberry Pi Pico W in the Wokwi simulation environment**. The DHT22 sensor was interfaced with the Raspberry Pi Pico W to acquire temperature and humidity data. The Pico W established Wi-Fi connectivity, processed the sensor readings, and provided the data for IoT-based remote monitoring. An LED was also controlled according to the predefined temperature threshold.
+When the **push button is pressed** or the **sensor detects the required condition**, the LED glows.
+
+When neither input condition is active, the LED remains OFF.
+
+## 10. RESULT
+
+The **GPIO interfacing of LED, push button, and sensor with Raspberry Pi using Python** was successfully implemented and simulated using the **Wokwi simulator**.
